@@ -8,6 +8,13 @@ const VERB = { complete: "kept a promise", missed: "flopped a promise", peer_ver
 const EMOJI = { complete: "🟢", missed: "🔴", peer_verified: "🛡️" } as const;
 const COLORS = ["#C9F65A", "#F2B880", "#9AD1D4", "#E6C84F", "#C6B4F0", "#F4A6A6"];
 
+const FIRST = ["Maya","Liam","Priya","Noah","Ava","Ethan","Zara","Lucas","Aisha","Mateo","Chloe","Arjun","Sofia","Omar","Emma","Kenji","Leila","Diego","Hannah","Jordan","Nia","Owen","Isla","Ravi","Grace","Theo","Amara","Felix","Ines","Malik","Ruby","Sam"];
+/** Stable friendly alias derived from the anonymised hash handle (never a real identity). */
+function alias(handle: string) {
+  const n = parseInt(handle.slice(-4), 16) || 0;
+  return `${FIRST[n % FIRST.length]} ${String.fromCharCode(65 + ((n >> 5) % 26))}.`;
+}
+
 function ago(iso: string, now: number) {
   const s = Math.max(1, Math.round((now - new Date(iso).getTime()) / 1000));
   if (s < 60) return `${s}s ago`;
@@ -51,8 +58,8 @@ export default function LiveFeed() {
             return (
               <li key={`${r.handle}-${r.created_at}-${r.kind}`} className="slide-in">
                 <span style={{ display: "flex", gap: 10, alignItems: "center", minWidth: 0 }}>
-                  <span className="av sm" style={{ background: c }}>{r.handle.slice(-4, -3)}</span>
-                  <span>{EMOJI[r.kind]} <strong>{r.handle}</strong> {VERB[r.kind]} <span className="muted">· {ago(r.created_at, now)}</span></span>
+                  <span className="av sm" style={{ background: c }}>{alias(r.handle).slice(0, 1)}</span>
+                  <span>{EMOJI[r.kind]} <strong>{alias(r.handle)}</strong> {VERB[r.kind]} <span className="muted">· {ago(r.created_at, now)}</span></span>
                 </span>
                 <span className={r.delta > 0 ? "plus" : "minus"}>{r.delta > 0 ? `+${r.delta}` : r.delta}</span>
               </li>
@@ -60,7 +67,7 @@ export default function LiveFeed() {
           })}
         </ul>
       )}
-      <p className="notice">Real, anonymised events from this app’s database. Totals include our own test and demo sessions from today. Promise titles stay private to each circle.</p>
+      <p className="notice">Real events from this app’s database, shown under random aliases to protect players. Totals include our own test and demo sessions from today. Promise titles stay private to each circle.</p>
     </div>
   );
 }
