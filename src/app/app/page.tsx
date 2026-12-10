@@ -9,6 +9,7 @@ import CommitmentForm from "@/components/CommitmentForm";
 import CommitmentList from "@/components/CommitmentList";
 import ActivityFeed from "@/components/ActivityFeed";
 import GroupSwitcher from "@/components/GroupSwitcher";
+import ProofSheet from "@/components/ProofSheet";
 
 type Data = { circles: Circle[]; members: Member[]; profiles: Record<string, Profile>; commitments: Commitment[]; events: ScoreEvent[] };
 
@@ -18,6 +19,7 @@ export default function Dashboard() {
   const [data, setData] = useState<Data | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<{ c: Commitment; mode: "submit" | "view" } | null>(null);
 
   const load = useCallback(async (cid: string) => {
     const sb = getSupabase();
@@ -167,11 +169,11 @@ export default function Dashboard() {
           </section>
           <section className="card">
             <h3>Up next</h3>
-            <CommitmentList items={active} userId={userId} profiles={data.profiles} onResolve={resolve} empty="Nothing open. Add a small promise above." />
+            <CommitmentList items={active} userId={userId} profiles={data.profiles} onResolve={resolve} onProof={(c) => setSheet({ c, mode: "submit" })} onViewProof={(c) => setSheet({ c, mode: "view" })} empty="Nothing open. Add a small promise above." />
           </section>
           <section className="card">
             <h3>History</h3>
-            <CommitmentList items={done} userId={userId} profiles={data.profiles} onResolve={resolve} empty="Resolved promises will appear here." />
+            <CommitmentList items={done} userId={userId} profiles={data.profiles} onResolve={resolve} onViewProof={(c) => setSheet({ c, mode: "view" })} empty="Resolved promises will appear here." />
           </section>
         </div>
         <div className="stack">
@@ -190,9 +192,34 @@ export default function Dashboard() {
             <h3>Activity</h3>
             <ActivityFeed events={data.events} commitments={data.commitments} profiles={data.profiles} userId={userId} />
           </section>
+          {(() => {
+            const pending = data.commitments.filter((c) => c.status === "completed" && c.proof_path && !c.peer_verified_by && c.owner_id !== userId);
+            return pending.length > 0 ? (
+              <section className="card">
+                <h3>Waiting for your review</h3>
+                {pending.map((c) => (
+                  <div className="person" key={c.id}>
+                    <strong>{c.title}<span className="muted" style={{ display: "block" }}>{data.profiles[c.owner_id]?.display_name ?? "Member"}</span></strong>
+                    <button className="small" onClick={() => setSheet({ c, mode: "view" })}>Review</button>
+                  </div>
+                ))}
+              </section>
+            ) : null;
+          })()}
           <p className="notice">Your score lives in an anonymous session on this device. Clearing browser data starts a new one.</p>
         </div>
       </div>
+      {sheet && (
+        <ProofSheet
+          commitment={data.commitments.find((c) => c.id === sheet.c.id) ?? sheet.c}
+          mode={sheet.mode}
+          userId={userId}
+          profiles={data.profiles}
+          hasOtherMembers={data.members.length > 1}
+          onClose={() => setSheet(null)}
+          onDone={refresh}
+        />
+      )}
     </div>
   );
 }
