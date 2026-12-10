@@ -11,7 +11,7 @@ page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
 await page.goto(U);
 await page.screenshot({ path: `${shots}/1-landing-mobile.png`, fullPage: true });
-await page.getByRole("button", { name: "Start my score" }).click();
+await page.getByRole("button", { name: "Start my score" }).first().click();
 await page.waitForURL("**/app"); await page.getByText("Up next").waitFor();
 ok((await page.locator(".score[aria-live] .num").innerText()) === "700", "fresh score 700");
 await page.getByRole("textbox", { name: "Commitment", exact: true }).fill("Walk the dog for 10 minutes");

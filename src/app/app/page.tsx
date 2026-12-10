@@ -79,8 +79,10 @@ export default function Dashboard() {
     const ch = sb.channel(`circle-${circleId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "commitments", filter: `circle_id=eq.${circleId}` }, bump)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "score_events", filter: `circle_id=eq.${circleId}` }, bump)
-      .subscribe();
-    return () => { if (t) clearTimeout(t); sb.removeChannel(ch); };
+      .subscribe((status) => { if (status === "SUBSCRIBED") bump(); });
+    // Fallback poll in case an event lands before the channel finishes joining.
+    const poll = setInterval(bump, 15000);
+    return () => { if (t) clearTimeout(t); clearInterval(poll); sb.removeChannel(ch); };
   }, [circleId, load]);
 
   async function createCircle(name: string) {

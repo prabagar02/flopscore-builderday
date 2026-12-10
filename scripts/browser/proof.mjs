@@ -9,7 +9,7 @@ const b = await chromium.launch({ channel: "chrome", headless: true });
 const ca = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 await ca.grantPermissions(["clipboard-read", "clipboard-write"], { origin: U });
 const a = await ca.newPage(); a.on("pageerror", (e) => errors.push(e.message));
-await a.goto(U); await a.getByRole("button", { name: "Start my score" }).click(); await a.waitForURL("**/app");
+await a.goto(U); await a.getByRole("button", { name: "Start my score" }).first().click(); await a.waitForURL("**/app");
 await a.getByLabel("New circle name").fill("Proof Club"); await a.getByRole("button", { name: "Create circle" }).click();
 await a.getByRole("button", { name: /Copy invite link/ }).click();
 const link = await a.evaluate(() => navigator.clipboard.readText());
