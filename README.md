@@ -67,6 +67,14 @@ node scripts/e2e-circles.mjs  # invites, membership isolation, outsider denial
 node scripts/e2e-proof.mjs    # private storage, signed URLs, peer verify once, no self-verify
 ```
 
+Browser tests drive the deployed app in headless Chrome. They need `npm i --no-save playwright-core` and a local Chrome install:
+
+```bash
+mkdir -p /tmp/flop-shots
+node scripts/browser/flow.mjs /tmp/flop-shots    # start → 710 → reload → 695, invite, second browser joins, realtime
+node scripts/browser/proof.mjs /tmp/flop-shots   # photo proof → 710, friend reviews signed URL, peer verify → 720
+```
+
 ## Limits and honesty notes
 
 - Anonymous sessions live on one device. Clearing browser data starts a new score, and there's no email recovery.
