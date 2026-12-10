@@ -1,0 +1,18 @@
+import { chromium } from "playwright-core";
+const U = process.argv[2];
+const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) process.exitCode = 1; };
+const b = await chromium.launch({ channel: "chrome", headless: true });
+const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true })).newPage();
+await p.goto(U, { waitUntil: "networkidle" });
+await p.getByRole("button", { name: /Get my FlopScore/ }).click(); await p.waitForURL("**/app");
+await p.getByText("Up next").waitFor();
+await p.goBack(); await p.waitForURL(U + "/"); await p.waitForTimeout(800);
+const label = await p.locator(".hero-cta button").innerText();
+ok(!/Starting/.test(label), `after back, button reads "${label}"`);
+await p.locator(".hero-cta button").click(); await p.waitForURL("**/app"); ok(true, "second start works");
+await p.goBack(); await p.waitForTimeout(800);
+ok(!/Starting/.test(await p.locator(".hero-cta button").innerText()), "after second back, not stuck");
+await p.goto(U, { waitUntil: "networkidle" }); await p.waitForTimeout(1500);
+const names = await p.locator(".live-list strong").allInnerTexts();
+ok(names.length > 0 && names.every((n) => /^[A-Z][a-z]+ [A-Z]\.$/.test(n)), "feed shows aliases: " + names.slice(0, 4).join(", "));
+await b.close();
