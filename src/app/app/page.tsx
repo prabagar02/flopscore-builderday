@@ -1,0 +1,160 @@
+"use client";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { RefreshCw } from "lucide-react";
+import { ensureSession, getSupabase } from "@/lib/supabase/browser";
+import { scoreFor, type Circle, type Commitment, type Member, type Profile, type ScoreEvent } from "@/lib/types";
+import ScoreCard from "@/components/ScoreCard";
+import CommitmentForm from "@/components/CommitmentForm";
+import CommitmentList from "@/components/CommitmentList";
+import ActivityFeed from "@/components/ActivityFeed";
+
+type Data = { circles: Circle[]; members: Member[]; profiles: Record<string, Profile>; commitments: Commitment[]; events: ScoreEvent[] };
+
+export default function Dashboard() {
+  const [userId, setUserId] = useState<string | null>(null);
+  const [circleId, setCircleId] = useState<string | null>(null);
+  const [data, setData] = useState<Data | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async (cid: string) => {
+    const sb = getSupabase();
+    const [circles, members, commitments, events] = await Promise.all([
+      sb.from("circles").select("*").order("created_at"),
+      sb.from("circle_members").select("*").eq("circle_id", cid),
+      sb.from("commitments").select("*").eq("circle_id", cid).order("created_at", { ascending: false }).range(0, 999),
+      sb.from("score_events").select("*").eq("circle_id", cid).order("created_at", { ascending: false }).range(0, 4999),
+    ]);
+    const err = circles.error || members.error || commitments.error || events.error;
+    if (err) throw err;
+    const ids = (members.data as Member[]).map((m) => m.user_id);
+    const profs = ids.length ? await sb.from("profiles").select("id,display_name").in("id", ids) : { data: [], error: null };
+    if (profs.error) throw profs.error;
+    setData({
+      circles: circles.data as Circle[],
+      members: members.data as Member[],
+      profiles: Object.fromEntries((profs.data as Profile[]).map((p) => [p.id, p])),
+      commitments: commitments.data as Commitment[],
+      events: events.data as ScoreEvent[],
+    });
+  }, []);
+
+  const init = useCallback(async () => {
+    setLoading(true); setError(null);
+    try {
+      const { userId, personalCircle } = await ensureSession();
+      setUserId(userId);
+      const saved = typeof window !== "undefined" ? localStorage.getItem("flop.circle") : null;
+      const cid = saved ?? personalCircle;
+      try { await load(cid); setCircleId(cid); }
+      catch { await load(personalCircle); setCircleId(personalCircle); }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load your score");
+    } finally { setLoading(false); }
+  }, [load]);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { init(); }, [init]);
+
+  const refresh = useCallback(async () => {
+    if (!circleId) return;
+    try { setError(null); await load(circleId); } catch (e) { setError(e instanceof Error ? e.message : "Refresh failed"); }
+  }, [circleId, load]);
+
+  const circle = data?.circles.find((c) => c.id === circleId);
+  const myScore = data && userId ? scoreFor(data.events, userId) : 700;
+  const myEvents = useMemo(() => (data && userId ? data.events.filter((e) => e.user_id === userId) : []), [data, userId]);
+  const active = data?.commitments.filter((c) => c.status === "open") ?? [];
+  const done = data?.commitments.filter((c) => c.status !== "open") ?? [];
+  const leaderboard = useMemo(() => {
+    if (!data) return [];
+    return data.members
+      .map((m) => ({ id: m.user_id, name: data.profiles[m.user_id]?.display_name ?? "Member", score: scoreFor(data.events, m.user_id) }))
+      .sort((a, b) => b.score - a.score);
+  }, [data]);
+
+  async function createCommitment(title: string, due: string | null) {
+    const { error } = await getSupabase().rpc("create_commitment", { p_circle: circleId, p_title: title, p_due: due });
+    if (error) throw new Error(error.message);
+    await refresh();
+  }
+
+  async function resolve(id: string, outcome: "completed" | "missed") {
+    const { error } = await getSupabase().rpc("resolve_commitment", { p_id: id, p_outcome: outcome });
+    if (error) throw new Error(error.message);
+    await refresh();
+  }
+
+  if (loading) return <div className="wrap center"><p className="muted">Loading your score…</p></div>;
+
+  if (!data || !userId || !circle) {
+    return (
+      <div className="wrap center">
+        <div>
+          <p className="error" role="alert">{error ?? "Could not load your score."}</p>
+          <button className="lime" onClick={init}>Retry</button>
+          <p className="notice"><Link href="/">Back to home</Link></p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="wrap">
+      <header className="top">
+        <Link href="/" className="brand" aria-label="FLOP home">flop<span className="dot" /></Link>
+        <button className="outline" onClick={refresh} aria-label="Refresh"><RefreshCw size={16} /></button>
+      </header>
+
+      {error && <div className="error" role="alert">{error}<button className="small" onClick={refresh}>Retry</button></div>}
+
+      <section className="hero">
+        <div>
+          <div className="eyebrow">{circle.personal ? "Personal circle" : "Shared circle"}</div>
+          <h1 style={{ fontSize: "clamp(30px,4vw,46px)" }}>{circle.name}</h1>
+          <p>
+            {active.length} active · {done.filter((c) => c.status === "completed").length} kept · {done.filter((c) => c.status === "missed").length} missed.
+            Deadlines are reminders only — you decide when a promise is kept or missed.
+          </p>
+        </div>
+        <ScoreCard score={myScore} events={myEvents} circleName={circle.personal ? "personal" : circle.name} />
+      </section>
+
+      <div className="section-head"><div><h2>Your commitments</h2><p>Small promises. Real progress.</p></div></div>
+      <div className="grid">
+        <div className="stack">
+          <section className="card">
+            <h3>New promise</h3>
+            <CommitmentForm onCreate={createCommitment} />
+          </section>
+          <section className="card">
+            <h3>Up next</h3>
+            <CommitmentList items={active} userId={userId} profiles={data.profiles} onResolve={resolve} empty="Nothing open. Add a small promise above." />
+          </section>
+          <section className="card">
+            <h3>History</h3>
+            <CommitmentList items={done} userId={userId} profiles={data.profiles} onResolve={resolve} empty="Resolved promises will appear here." />
+          </section>
+        </div>
+        <div className="stack">
+          <section className="card">
+            <h3>Circle leaderboard</h3>
+            {leaderboard.map((p) => (
+              <div className="person" key={p.id}>
+                <div className="avatar">{p.name.slice(0, 1).toUpperCase()}</div>
+                <strong>{p.id === userId ? `${p.name} (you)` : p.name}</strong>
+                <span className="pill">{p.score}</span>
+              </div>
+            ))}
+          </section>
+          <section className="card">
+            <h3>Activity</h3>
+            <ActivityFeed events={data.events} commitments={data.commitments} profiles={data.profiles} userId={userId} />
+          </section>
+          <p className="notice">Your score lives in an anonymous session on this device. Clearing browser data starts a new one.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
