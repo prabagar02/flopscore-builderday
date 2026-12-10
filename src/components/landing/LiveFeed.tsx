@@ -60,7 +60,7 @@ export default function LiveFeed() {
           })}
         </ul>
       )}
-      <p className="notice">Real, anonymised activity from real players. Promise titles stay private to each circle.</p>
+      <p className="notice">Real, anonymised events from this app’s database. Totals include our own test and demo sessions from today. Promise titles stay private to each circle.</p>
     </div>
   );
 }

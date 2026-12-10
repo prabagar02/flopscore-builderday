@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Camera, ShieldCheck, Trophy, Users, Zap, MailX, FileDown, Check, X } from "lucide-react";
 import StartButton from "@/components/StartButton";
-import Gauge from "@/components/landing/Gauge";
-import Simulator from "@/components/landing/Simulator";
+import HeroDemo from "@/components/landing/HeroDemo";
 import LiveFeed from "@/components/landing/LiveFeed";
 import Reveal from "@/components/landing/Reveal";
 import { BANDS } from "@/components/landing/bands";
@@ -25,39 +24,25 @@ const FEATURES = [
 
 export default function Home() {
   return (
+    <div className="dark-land">
     <div className="wrap landing">
       <header className="top">
-        <Link href="/" className="brandrow" aria-label="FlopScore home"><span className="brand">flop<span className="dot" /></span><span className="descriptor">the follow-through score</span></Link>
-        <Link href="/app" className="tag">My score →</Link>
+        <Link href="/" className="brandrow" aria-label="FlopScore home"><span className="brand">flop<span className="dot" /></span></Link>
+        <span className="top-right"><span className="descriptor">The follow-through club</span><Link href="/app" className="pillbtn">My score ↗</Link></span>
       </header>
 
-      <section className="hero">
-        <div>
-          <div className="eyebrow">FlopScore · the follow-through club</div>
-          <h1>Don&apos;t flop.</h1>
-          <p className="tagline">A credit score for keeping your word.</p>
-          <p>
-            Make a promise. Prove it. Keep your score. Everyone starts at 700 — kept promises push you up,
-            flops pull you down, and friends verify your proof.
-          </p>
-          <div className="cta-row">
-            <StartButton />
-            <a className="ghost-link" href="#try">Try it first ↓</a>
-          </div>
-          <p className="fine">No email. No banks. No real credit — just bragging rights.</p>
-        </div>
-        <div className="score hero-gauge">
-          <span className="badge">Example · Alex</span>
-          <Gauge value={742} />
-          <div className="mini-report">
-            <span><Check size={14} /> 12 kept</span><span><X size={14} /> 2 flopped</span><span><ShieldCheck size={14} /> 5 verified</span>
-          </div>
-        </div>
+      <section className="hero2">
+        <div className="eyebrow">Your word has a score.</div>
+        <h1 className="mega"><span>DON&apos;T</span><span className="lime-t">FLOP<i className="megadot" /></span></h1>
+        <p className="tagline2">A credit score for keeping your word.</p>
+        <p className="sub2">Make promises. Prove it. Call out your friends.</p>
+        <HeroDemo />
+        <div className="hero-cta"><StartButton label="Get my FlopScore ↗" /></div>
+        <p className="fine">Free · no email · no banks · just bragging rights</p>
       </section>
 
-      <section id="try" className="section">
-        <Reveal><div className="section-head"><div><h2>Try it in 5 seconds</h2><p>No sign-up. Tap Kept or Flopped and watch the needle move.</p></div></div></Reveal>
-        <Reveal><Simulator /></Reveal>
+      <section className="section">
+        <Reveal><LiveFeed /></Reveal>
       </section>
 
       <section className="section">
@@ -106,14 +91,14 @@ export default function Home() {
               <div className="rt-score">742 <small>Reliable</small></div>
               <div className="rt-bars">{BANDS.map((b) => <i key={b.name} style={{ background: b.color }} />)}</div>
               <div className="rt-line" /><div className="rt-line short" /><div className="rt-line" /><div className="rt-line short" />
-              <div className="rt-stamp">PARODY</div>
+              <div className="rt-stamp ok">VERIFIED ✓</div>
             </div>
             <div>
               <div className="eyebrow">Sample report</div>
               <h2 style={{ margin: "8px 0", letterSpacing: "-.7px" }}>Your official Follow-Through Report</h2>
               <p className="muted">Score summary, ranges, promise history, peer reviews and how to dispute a flop (spoiler: you can&apos;t). Here&apos;s Alex&apos;s.</p>
               <a className="btn lime" href="/flopscore-sample-report.pdf" download><FileDown size={16} /> Download sample report (PDF)</a>
-              <p className="fine dark">Parody report for a fictional person. Not a credit report.</p>
+              <p className="fine">Sample report for a fictional member.</p>
             </div>
           </div>
         </Reveal>
@@ -121,19 +106,25 @@ export default function Home() {
 
       <section className="section">
         <Reveal>
-          <div className="share-cta card">
-            <div>
-              <div className="eyebrow" style={{ color: "#3d7a1c" }}>#DontFlop</div>
-              <h2 style={{ margin: "6px 0", letterSpacing: "-.7px" }}>Post your score. Dare your friends.</h2>
-              <p className="muted">Every player gets a story-sized score card of their real score, one tap to share. Tag the friend who still owes you a charger.</p>
+          <div className="share2">
+            <div className="story" aria-label="Example share card">
+              <div className="story-bar"><i /><i /><i /></div>
+              <div className="story-brand">flop<span className="dot" /></div>
+              <div className="story-k">MY FOLLOW-THROUGH SCORE</div>
+              <div className="story-score">742</div>
+              <div className="story-band">RELIABLE</div>
+              <div className="story-meta">12 kept · 2 flopped</div>
+              <div className="story-cta">Don&apos;t flop. What&apos;s yours?</div>
+              <span className="story-ex">Example</span>
             </div>
-            <StartButton label="Get my score card" />
+            <div>
+              <div className="eyebrow">#DontFlop</div>
+              <h2 className="h2big">Post your score.<br />Dare your friends.</h2>
+              <p className="muted">Every player gets a story-sized card of their real score. One tap to share. Tag the friend who still owes you a charger.</p>
+              <StartButton label="Get my score card ↗" />
+            </div>
           </div>
         </Reveal>
-      </section>
-
-      <section className="section">
-        <Reveal><LiveFeed /></Reveal>
       </section>
 
       <section className="section">
@@ -153,6 +144,7 @@ export default function Home() {
         A playful accountability score, not a credit score. Anonymous sessions live on this device only — clearing browser data starts a new score.
         Built for Supabase Builder Day Toronto.
       </footer>
+    </div>
     </div>
   );
 }

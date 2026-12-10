@@ -41,7 +41,7 @@ export default function Gauge({ value, label = "Example score" }: { value: numbe
     <figure className="gauge" aria-label={`${label}: ${value}, ${band.name}`}>
       <svg viewBox="0 0 220 128" role="img" aria-hidden>
         {BANDS.map((b) => (
-          <path key={b.name} d={arc(b.min, b.max + (b.max === 850 ? 0 : 1))} stroke={b.color} strokeWidth="16" fill="none" opacity={b.name === band.name ? 1 : 0.35} />
+          <path key={b.name} d={arc(b.min, b.max + (b.max === 850 ? 0 : 1))} stroke={b.color} strokeWidth="16" fill="none" opacity={b.name === band.name ? 1 : 0.5} />
         ))}
         <g className="needle" style={{ transform: `rotate(${angle}deg)` }}>
           <line x1={C} y1={C} x2={C} y2={C - R + 10} stroke="#fff" strokeWidth="4" strokeLinecap="round" />
