@@ -8,6 +8,7 @@ import ScoreCard from "@/components/ScoreCard";
 import CommitmentForm from "@/components/CommitmentForm";
 import CommitmentList from "@/components/CommitmentList";
 import ActivityFeed from "@/components/ActivityFeed";
+import GroupSwitcher from "@/components/GroupSwitcher";
 
 type Data = { circles: Circle[]; members: Member[]; profiles: Record<string, Profile>; commitments: Commitment[]; events: ScoreEvent[] };
 
@@ -62,6 +63,39 @@ export default function Dashboard() {
     try { setError(null); await load(circleId); } catch (e) { setError(e instanceof Error ? e.message : "Refresh failed"); }
   }, [circleId, load]);
 
+  const selectCircle = useCallback(async (cid: string) => {
+    try { setError(null); await load(cid); setCircleId(cid); localStorage.setItem("flop.circle", cid); }
+    catch (e) { setError(e instanceof Error ? e.message : "Could not open circle"); }
+  }, [load]);
+
+  // Realtime: refetch when commitments or score events change in the selected circle.
+  useEffect(() => {
+    if (!circleId) return;
+    const sb = getSupabase();
+    let t: ReturnType<typeof setTimeout> | null = null;
+    const bump = () => { if (t) clearTimeout(t); t = setTimeout(() => { load(circleId).catch(() => {}); }, 250); };
+    const ch = sb.channel(`circle-${circleId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "commitments", filter: `circle_id=eq.${circleId}` }, bump)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "score_events", filter: `circle_id=eq.${circleId}` }, bump)
+      .subscribe();
+    return () => { if (t) clearTimeout(t); sb.removeChannel(ch); };
+  }, [circleId, load]);
+
+  async function createCircle(name: string) {
+    const { data: id, error } = await getSupabase().rpc("create_circle", { p_name: name });
+    if (error) throw new Error(error.message);
+    await selectCircle(id as string);
+  }
+
+  async function rename() {
+    const current = userId && data ? data.profiles[userId]?.display_name ?? "" : "";
+    const next = window.prompt("Your display name (1–40 characters)", current)?.trim();
+    if (!next || next === current) return;
+    const { error } = await getSupabase().rpc("set_display_name", { p_name: next });
+    if (error) { setError(error.message); return; }
+    await refresh();
+  }
+
   const circle = data?.circles.find((c) => c.id === circleId);
   const myScore = data && userId ? scoreFor(data.events, userId) : 700;
   const myEvents = useMemo(() => (data && userId ? data.events.filter((e) => e.user_id === userId) : []), [data, userId]);
@@ -104,7 +138,10 @@ export default function Dashboard() {
     <div className="wrap">
       <header className="top">
         <Link href="/" className="brand" aria-label="FLOP home">flop<span className="dot" /></Link>
-        <button className="outline" onClick={refresh} aria-label="Refresh"><RefreshCw size={16} /></button>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button className="outline" onClick={rename} aria-label="Edit display name">{data.profiles[userId]?.display_name ?? "You"} ✎</button>
+          <button className="outline" onClick={refresh} aria-label="Refresh"><RefreshCw size={16} /></button>
+        </div>
       </header>
 
       {error && <div className="error" role="alert">{error}<button className="small" onClick={refresh}>Retry</button></div>}
@@ -138,6 +175,7 @@ export default function Dashboard() {
           </section>
         </div>
         <div className="stack">
+          <GroupSwitcher circles={data.circles} current={circle} onSelect={selectCircle} onCreate={createCircle} />
           <section className="card">
             <h3>Circle leaderboard</h3>
             {leaderboard.map((p) => (
