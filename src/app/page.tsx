@@ -5,17 +5,19 @@ export default function Home() {
   return (
     <div className="wrap">
       <header className="top">
-        <Link href="/" className="brand" aria-label="FLOP home">flop<span className="dot" /></Link>
+        <Link href="/" className="brandrow" aria-label="FlopScore home"><span className="brand">flop<span className="dot" /></span><span className="descriptor">the follow-through score</span></Link>
         <Link href="/app" className="tag">Already started? Open my score →</Link>
       </header>
 
       <section className="hero">
         <div>
-          <div className="eyebrow">The follow-through club</div>
-          <h1>Make a promise.<br />Prove it.<br />Keep your score.</h1>
+          <div className="eyebrow">FlopScore · the follow-through club</div>
+          <h1>Don&apos;t flop.</h1>
+          <p className="tagline">A credit score for keeping your word.</p>
           <p>
-            Turn the things you say you&apos;ll do into the things you actually do. Log small commitments,
-            mark them kept or missed, and watch your reliability score move. No email needed.
+            Make a promise. Prove it. Keep your score. Everyone starts at 700 — kept promises push you up,
+            flops pull you down, and friends can verify your proof. No email needed.
+            <br /><span style={{ fontSize: 13, opacity: .8 }}>No banks, no real credit — just bragging rights.</span>
           </p>
           <StartButton />
         </div>
@@ -31,7 +33,7 @@ export default function Home() {
 
       <div className="steps">
         <div className="card"><strong>1 · Promise</strong><span className="muted">Write a small, specific commitment with an optional due time.</span></div>
-        <div className="card"><strong>2 · Follow through</strong><span className="muted">Mark it kept (+10) or honestly missed (−15). Everyone starts at 700.</span></div>
+        <div className="card"><strong>2 · Don&apos;t flop</strong><span className="muted">Mark it kept (+10) or honestly flopped (−15). Everyone starts at 700, on a 300–850 scale.</span></div>
         <div className="card"><strong>3 · Get seen</strong><span className="muted">Invite friends to a private circle. A friend can verify your photo proof for +10 more.</span></div>
       </div>
 

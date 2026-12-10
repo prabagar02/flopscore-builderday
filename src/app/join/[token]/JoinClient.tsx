@@ -31,8 +31,8 @@ export default function JoinClient({ token }: { token: string }) {
   return (
     <div className="wrap center">
       <div className="card" style={{ maxWidth: 440 }}>
-        <Link href="/" className="brand">flop<span className="dot" /></Link>
-        <h2 style={{ letterSpacing: "-.7px" }}>You&apos;re invited to a circle</h2>
+        <Link href="/" className="brandrow" aria-label="FlopScore home"><span className="brand">flop<span className="dot" /></span><span className="descriptor">the follow-through score</span></Link>
+        <h2 style={{ letterSpacing: "-.7px" }}>You&apos;re invited to a FlopScore circle</h2>
         <p className="muted">Join to see the circle&apos;s promises and leaderboard. You&apos;ll get an anonymous session on this device — no email needed.</p>
         {valid ? (
           <button className="lime" onClick={join} disabled={state === "joining"} style={{ width: "100%" }}>

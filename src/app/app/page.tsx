@@ -139,7 +139,7 @@ export default function Dashboard() {
   return (
     <div className="wrap">
       <header className="top">
-        <Link href="/" className="brand" aria-label="FLOP home">flop<span className="dot" /></Link>
+        <Link href="/" className="brandrow" aria-label="FlopScore home"><span className="brand">flop<span className="dot" /></span><span className="descriptor">the follow-through score</span></Link>
         <div style={{ display: "flex", gap: 8 }}>
           <button className="outline" onClick={rename} aria-label="Edit display name">{data.profiles[userId]?.display_name ?? "You"} ✎</button>
           <button className="outline" onClick={refresh} aria-label="Refresh"><RefreshCw size={16} /></button>

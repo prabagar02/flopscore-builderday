@@ -1,6 +1,6 @@
-# FLOP — Make a promise. Prove it. Keep your score.
+# FlopScore — Don't flop. A credit score for keeping your word.
 
-FLOP is a mobile-first web app that turns small commitments into a playful accountability score.
+FlopScore (logo: **flop●**) is a mobile-first web app that turns small commitments into a playful accountability score.
 Built from scratch for **Supabase Builder Day (Toronto), December 10, 2026**.
 
 - **Live app:** https://flopscore-builderday.vercel.app
