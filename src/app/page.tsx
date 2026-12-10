@@ -42,10 +42,6 @@ export default function Home() {
       </section>
 
       <section className="section">
-        <Reveal><LiveFeed /></Reveal>
-      </section>
-
-      <section className="section">
         <Reveal><div className="section-head"><div><h2>What&apos;s impacting your score</h2><p>Just like a credit report. Except it&apos;s about you showing up.</p></div></div></Reveal>
         <div className="factors">
           {FACTORS.map((f, i) => (
@@ -133,6 +129,10 @@ export default function Home() {
           <Reveal delay={80}><div className="card"><strong>Do I need an email?</strong><span className="muted">No. One tap starts an anonymous score on this device.</span></div></Reveal>
           <Reveal delay={160}><div className="card"><strong>Who sees my promises?</strong><span className="muted">Only people in your circle. Photos use private, short-lived links.</span></div></Reveal>
         </div>
+      </section>
+
+      <section className="section">
+        <Reveal><LiveFeed /></Reveal>
       </section>
 
       <section className="final-cta">
