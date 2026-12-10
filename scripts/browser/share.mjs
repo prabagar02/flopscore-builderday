@@ -1,0 +1,13 @@
+import { chromium } from "playwright-core";
+const U = process.argv[3] || "http://localhost:3123", shots = process.argv[2];
+const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) process.exitCode = 1; };
+const b = await chromium.launch({ channel: "chrome", headless: true });
+const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+await ctx.addInitScript(() => { Object.defineProperty(navigator, "canShare", { value: undefined }); }); const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
+await p.goto(U); await p.getByRole("button", { name: "Start my score" }).first().click(); await p.waitForURL("**/app");
+await p.getByRole("textbox", { name: "Commitment", exact: true }).fill("Share test"); await p.getByRole("button", { name: "Add promise" }).click();
+await p.getByRole("button", { name: "Done", exact: true }).first().click(); await p.waitForTimeout(1500);
+const [dl] = await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: /Share my score card/ }).click()]);
+await dl.saveAs(`${shots}/share-card.png`); ok(dl.suggestedFilename() === "flopscore-710.png", "share card downloaded: " + dl.suggestedFilename());
+ok(errs.length === 0, "no page errors " + errs.join("|"));
+await b.close();

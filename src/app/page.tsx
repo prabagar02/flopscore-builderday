@@ -120,6 +120,19 @@ export default function Home() {
       </section>
 
       <section className="section">
+        <Reveal>
+          <div className="share-cta card">
+            <div>
+              <div className="eyebrow" style={{ color: "#3d7a1c" }}>#DontFlop</div>
+              <h2 style={{ margin: "6px 0", letterSpacing: "-.7px" }}>Post your score. Dare your friends.</h2>
+              <p className="muted">Every player gets a story-sized score card of their real score, one tap to share. Tag the friend who still owes you a charger.</p>
+            </div>
+            <StartButton label="Get my score card" />
+          </div>
+        </Reveal>
+      </section>
+
+      <section className="section">
         <Reveal><LiveFeed /></Reveal>
       </section>
 

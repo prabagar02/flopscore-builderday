@@ -219,3 +219,5 @@ button svg, h3 svg { display: inline-block; vertical-align: -3px; }
 .rp-foot { margin-top: 30px; border-top: 1px solid #ddd; padding-top: 10px; font-size: 11px; color: #777; }
 @media print { html, body { background: #fff !important; } .rp-table tr { break-inside: avoid; } .report { background: #fff; padding: 0; } .report-page { box-shadow: none; padding: 0; max-width: none; } }
 @media (max-width: 700px) { .report-page { padding: 20px 16px; } .rp-summary { grid-template-columns: 1fr; } .rp-score { border-right: 0; } .rp-bands { font-size: 11px; } }
+.share-cta { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; border: 2px dashed var(--lime); }
+.share-cta > div:first-child { flex: 1 1 320px; }

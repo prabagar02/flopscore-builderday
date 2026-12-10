@@ -10,6 +10,7 @@ import CommitmentList from "@/components/CommitmentList";
 import ActivityFeed from "@/components/ActivityFeed";
 import GroupSwitcher from "@/components/GroupSwitcher";
 import ProofSheet from "@/components/ProofSheet";
+import ShareCard from "@/components/ShareCard";
 
 type Data = { circles: Circle[]; members: Member[]; profiles: Record<string, Profile>; commitments: Commitment[]; events: ScoreEvent[] };
 
@@ -179,6 +180,7 @@ export default function Dashboard() {
           </section>
         </div>
         <div className="stack">
+          <ShareCard score={myScore} kept={myEvents.filter((e) => e.kind === "complete").length} flopped={myEvents.filter((e) => e.kind === "missed").length} name={data.profiles[userId]?.display_name ?? "me"} />
           <GroupSwitcher circles={data.circles} current={circle} onSelect={selectCircle} onCreate={createCircle} />
           <section className="card">
             <h3>Circle leaderboard</h3>
