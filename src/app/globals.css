@@ -89,3 +89,7 @@ a { color: inherit; }
   .task { flex-wrap: wrap; }
   .actions { width: 100%; justify-content: flex-start; padding-left: 52px; }
 }
+
+/* Tailwind preflight resets: restore bold headings and inline icons */
+h1, h2, h3 { font-weight: 850; }
+button svg, h3 svg { display: inline-block; vertical-align: -3px; }

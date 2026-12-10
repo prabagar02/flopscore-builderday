@@ -3,7 +3,7 @@
 FLOP is a mobile-first web app that turns small commitments into a playful accountability score.
 Built from scratch for **Supabase Builder Day (Toronto), December 10, 2026**.
 
-- **Live app:** _added after the first production deploy_
+- **Live app:** https://flopscore-builderday.vercel.app
 - **Supabase project ref:** `xcpzdzdyrvqeiexpyhtf` (ca-central-1)
 
 ## What works (tested against the live Supabase project)
